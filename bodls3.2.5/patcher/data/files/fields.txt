@@ -1,0 +1,18 @@
+Fields in this copy (check code 6EDF6F: both players need the same code to play each other online)
+
+   0-9  the game's own ten fields
+    10  The Sandlot
+    11  Backyard Lot
+    12  Polo Grounds
+    13  Fenway Park
+    14  Casa de Pablo   (casa_de_pablo.stadium)
+    15  Desert Buttes   (desert_buttes.stadium)
+    16  Dubois Diamond   (dubois_diamond.stadium)
+    17  Gator Flats   (gator_flats.stadium)
+    18  Metrodome   (metrodome.stadium)
+    19  Quantum Field   (quantum_field.stadium)
+    20  Scrapco Field   (scrapco_field.stadium)
+    21  The Paveway   (the_paveway.stadium)
+    22  Webber Greens   (webber_greens.stadium)
+    23  Wrigley Field   (wrigley_field.stadium)
+    24  County Stadium   (z_county_stadium.stadium)

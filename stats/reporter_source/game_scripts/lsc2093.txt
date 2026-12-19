@@ -1,0 +1,151 @@
+// lsc2093 from matchup.scu (decompiled from the BODLS 3.2.4 game with baller)
+// lines touching the stats parts: [21]
+
+local-script lsc2093@2093 {
+    var local0 local1 _ local3 local4 local5
+
+    object.class 494 [160]
+    object.class 495 [160]
+    if global399 {
+        sprintf room10 "%s" global544
+    }
+    if global470 {
+        if (global310[global445][0] == 1) {
+            room0 = global445
+        } else {
+            room0 = global444
+        }
+        if (global310[room0][7] > global310[1 - room0][7]) {
+            global667 = 1
+        }
+        start-script lsc2101
+        local1 = 2
+        start-script lsc2087
+        start-script scr446
+        if (global208 == 4) {
+            start-script lsc2089
+        } else {
+            userput-on
+            if (global523 == 1) {
+                cursor-on
+            } else if (global20 == 0) {
+                stop-script scr33
+                start-script scr31 global526
+                global526 = 0
+            } else {
+                start-script scr34
+            }
+        }
+        if global399 {
+            start-script lsc2077
+        }
+        local4 = global711[global390][0]
+        local5 = global711[global390][1]
+        kludge 714 19 local4 0
+        kludge 714 19 local5 0
+        nuke-image local4
+        nuke-image local5
+    } else {
+        local4 = global711[global390][0]
+        local5 = global711[global390][1]
+        kludge 714 19 local4 1
+        kludge 714 19 local5 1
+        preload-image local4
+        preload-image local5
+        if global399 {
+            global573 = 0
+            global574 = 0
+            if global570 {
+                if (global402 == global400) {
+                    if (global400 == global402) {
+                        start-script.rec scr350 30 1 2 8
+                    }
+                }
+            } else {
+                start-script lsc2098
+            }
+        } else {
+            if (global321[1] == 0) {
+                local3 = array-get-length global264 - 1
+                for local0 = 0 to local3 + {
+                    global321[local0] = global264[local0]
+                    global322[local0] = global265[local0]
+                }
+            }
+            if (global426 != 4) {
+                global310[1][0] = 2
+                if (global426 == 3) {
+                    global310[0][0] = 2
+                } else {
+                    global310[0][0] = 1
+                }
+                object.class 494 [32]
+                object.class 495 [32]
+                global310[1][4] = global265
+                global310[0][4] = global264
+                global310[1][5] = global322
+                global310[0][5] = global321
+            }
+        }
+        start-script scr40
+        start-script lsc2102
+        if (not (sound-running global411)) {
+            start-script scr7 1
+        }
+        if (not global345 && not global451 && not global399) {
+            if (room2 != 1) {
+                image.init global711[global390][6]
+                image.at 0 0
+                image.draw
+                image.flags 1
+                image.end
+                start-script scr273
+                room2 = 1
+                start-script scr84
+                if global470 {
+                    image.init image287
+                    image.state 2
+                    image.at 280 400
+                    image.draw
+                    image.end
+                } else {
+                    image.init image287
+                    image.state 0
+                    image.at 280 400
+                    image.draw
+                    image.end
+                }
+                actor.init 1
+                actor.new
+                actor.costume costume430
+                actor.talk-animation 0 0
+                put-actor 1 320 240 global21
+                actor.init 2
+                actor.new
+                actor.costume costume431
+                actor.talk-animation 0 0
+                put-actor 2 320 240 global21
+                start-script scr275 0 2
+            }
+            start-script lsc2090
+        } else {
+            start-script lsc2087
+            userput-on
+            if (global523 == 1) {
+                cursor-on
+            } else if (global20 == 0) {
+                stop-script scr33
+                start-script scr31 global526
+                global526 = 0
+            } else {
+                start-script scr34
+            }
+        }
+        if (not global363) {
+            start-script scr209
+            if (global1 == 13) {
+                start-script scr211
+            }
+        }
+    }
+}

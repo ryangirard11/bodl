@@ -1,0 +1,71 @@
+// scr445 from baseball.scu (decompiled from the BODLS 3.2.4 game with baller)
+// lines touching the stats parts: [1, 4, 7, 8, 10, 11, 15, 16, 26, 29, 52, 58, 59]
+
+script scr445@445 {
+    var local0 local1 local2 local3 local4
+
+    if (global751 || not global750) {
+        stop-script 0
+    }
+    global751 = 1
+    sprite.init global750
+    sprite.state 2
+    start-script scr315
+    sprintf local1 "%sreport_s%d_g%d.txt" global238 global740 global741
+    local2 = open-file local1 FOR-WRITE
+    undim local1
+    if (local2 < 0) {
+        global751 = 0
+        sprite.init global750
+        sprite.state 0
+        stop-script 0
+    }
+    local3 = -1
+    if (global310[global445][0] == 1) {
+        local3 = 0
+    } else if (global310[global444][0] == 1) {
+        local3 = 1
+    }
+    sprintf local1 "bodls_report=1%c%cversion=BODLS3.2.4%c%csession=%d%c%cgame=%d%c%c" 13 10 13 10 global740 13 10 global741 13 10
+    write-file.array.u8 local2 local1
+    undim local1
+    sprintf local1 "field=%d%c%conline=%d%c%cme=%d%c%ccontrol=%d %d%c%c" global390 13 10 global790 13 10 local3 13 10 global310[global445][0] global310[global444][0] 13 10
+    write-file.array.u8 local2 local1
+    undim local1
+    sprintf local1 "teams=%d %d%c%cruns=%d %d%c%chits=%d %d%c%cerrors=%d %d%c%c" global310[global445][2] global310[global444][2] 13 10 global310[global445][7] global310[global444][7] 13 10 global316[58] global316[59] 13 10 global316[60] global316[61] 13 10
+    write-file.array.u8 local2 local1
+    undim local1
+    local4 = global309
+    if (local4 > 50) {
+        local4 = 50
+    }
+    sprintf local1 "halves=%d%c%cline=" global309 13 10
+    write-file.array.u8 local2 local1
+    undim local1
+    if (local4 > 0) {
+        for local0 = 0 to (local4 - 1) + {
+            sprintf local1 "%d " global316[local0]
+            write-file.array.u8 local2 local1
+            undim local1
+        }
+    }
+    sprintf local1 "%c%c" 13 10
+    write-file.array.u8 local2 local1
+    undim local1
+    if global790 {
+        if global543 {
+            sprintf local1 "mycoach=%s%c%c" global543 13 10
+            write-file.array.u8 local2 local1
+            undim local1
+        }
+        if global791 {
+            sprintf local1 "oppcoach=%s%c%c" global791 13 10
+            write-file.array.u8 local2 local1
+            undim local1
+        }
+    }
+    sprintf local1 "end=1%c%c" 13 10
+    write-file.array.u8 local2 local1
+    undim local1
+    close-file local2
+}

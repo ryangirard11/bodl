@@ -1,0 +1,9 @@
+{
+  "_about": "Walls added on top of a stadium file's own (3.2.5, Ryan's green traces 2026-12-19). Each wall is a line of ground points [x, z] in game inches (home plate at 0, 300; x left negative) and a height in inches. The ball and the fielders both stop at them.",
+  "quantum_field.stadium": [
+    {"name": "satellite and solar panel (third base side)", "height": 120,
+     "points": [[-1028, 733], [-799, 638], [-734, 543], [-689, 664], [-638, 785], [-552, 766], [-405, 629], [-448, 449], [-485, 314], [-518, 188]]},
+    {"name": "lunar module (first base side)", "height": 180,
+     "points": [[1047, 855], [786, 914], [667, 842], [549, 709], [493, 578], [485, 421], [485, 281], [492, 188]]}
+  ]
+}

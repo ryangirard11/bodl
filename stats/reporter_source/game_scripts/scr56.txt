@@ -1,0 +1,143 @@
+// scr56 from baseball.scu (decompiled from the BODLS 3.2.4 game with baller)
+// lines touching the stats parts: [1, 4, 6, 7, 8, 13, 19, 20, 22, 23, 24, 26, 28, 29, 31, 32, 35, 36, 38, 42, 45, 52, 67, 105]
+
+script scr56@56 {
+    var local0 local1 local2 local3 local4 local5 local6 local7 local8 local9 local10 local11 local12 local13 local14
+
+    if (global740 == 0) {
+        sprintf local6 "%sdesync.ini" global238
+        global740 = read-ini.i32 local6 "log" "session"
+        inc global740
+        sprintf local8 "%d" global740
+        write-ini.string local6 "log" "session" local8
+        undim local8
+        undim local6
+    }
+    inc global743
+    if (local0 == 4) {
+        global760 = 0
+        global761 = 0
+    }
+    if (local0 == 1) {
+        if global744 {
+            undim global744
+        }
+        dim-array.i16 global744 273
+        global745 = 0
+        global746 = 0
+    }
+    if global744 {
+        if (local0 == 3) {
+            if (global746 > 0 && global291 > global745) {
+                global744[global746] = global744[global746] + global291 - global745
+            }
+            global745 = global291
+            global746 = local1
+        }
+        if (local0 == 6) {
+            if (global746 > 0 && global745 < 3) {
+                global744[global746] = global744[global746] + 3 - global745
+            }
+            global745 = 0
+        }
+    }
+    local10 = 99
+    if global742 {
+        local10 = global309
+    }
+    sprintf local6 "%sdesync_s%d_g%d_h%d.log" global238 global740 global741 local10
+    local7 = open-file local6 FOR-APPEND
+    undim local6
+    if (local7 < 0) {
+        stop-script 0
+    }
+    if (local0 == 9) {
+        sprintf local8 "#%d WAIT step %d phase %d | ended %d dead-play %d auth %d other %d me %d" global743 local1 local2 global318 global301 global400 global401 global402
+        write-file.array.u8 local7 local8
+        undim local8
+        sprintf local8 " got25 %d got95 %d syncs %d busy %d ready %d x %d%c%c" global503 global698 global486 global323 global349 local3 13 10
+        write-file.array.u8 local7 local8
+        undim local8
+        close-file local7
+        stop-script 0
+    }
+    if (local0 >= 7) {
+        if (local0 == 7) {
+            assign-string local9 "SEND"
+        } else {
+            assign-string local9 "RECV"
+        }
+        sprintf local8 "#%d %s msg %d args %d %d %d %d%c%c" global743 local9 local1 local2 local3 local4 local5 13 10
+        write-file.array.u8 local7 local8
+        undim local8
+    } else {
+        case local0 {
+            1 {
+                assign-string local9 "GAME"
+            }
+            2 {
+                assign-string local9 "BATTER"
+            }
+            3 {
+                assign-string local9 "PITCH"
+            }
+            4 {
+                assign-string local9 "HIT"
+            }
+            5 {
+                assign-string local9 "PLAYEND"
+            }
+            else {
+                assign-string local9 "HALF"
+            }
+        }
+        local11 = 0
+        local12 = 0
+        local13 = 0
+        if (global296 && global295) {
+            if (global296[1][0] != 999) {
+                local11 = global295[global296[1][0]][5]
+            }
+            if (global296[2][0] != 999) {
+                local12 = global295[global296[2][0]][5]
+            }
+            if (global296[3][0] != 999) {
+                local13 = global295[global296[3][0]][5]
+            }
+        }
+        sprintf local8 "#%d %s half %d outs %d count %d-%d runs %d-%d" global743 local9 global309 global291 global289 global290 global310[global445][7] global310[global444][7]
+        write-file.array.u8 local7 local8
+        undim local8
+        sprintf local8 " | homebat %d order %d batter %d bases %d %d %d" (global294 == global444) global310[global294][6] global292 local11 local12 local13
+        write-file.array.u8 local7 local8
+        undim local8
+        case local0 {
+            1 {
+                sprintf local8 " | teams %d %d length %d field %d fields %d" global310[global445][2] global310[global444][2] global430 global390 global710
+            }
+            4 {
+                sprintf local8 " | hit %d walk %d swing %d vel %d %d %d pos %d %d %d" global416 local1 global387 global284 global285 global286 global281 global282 global283
+            }
+            else {
+                local14 = 0
+                if (local1 > 0) {
+                    local14 = global261[local1][31]
+                }
+                if (local0 == 3) {
+                    sprintf local8 " | pitcher %d fatigue %d pitch %d at %d %d" local1 local14 local2 local3 local4
+                } else if (local0 == 2) {
+                    sprintf local8 " | pitcher %d fatigue %d slot %d same %d" local1 local14 local2 local3
+                } else {
+                    sprintf local8 " | pitcher %d fatigue %d" local1 local14
+                }
+            }
+        }
+        write-file.array.u8 local7 local8
+        undim local8
+        sprintf local8 " || you-batting %d net %d lag %d%c%c" global389 global399 global487 13 10
+        write-file.array.u8 local7 local8
+        undim local8
+    }
+    undim local9
+    close-file local7
+}

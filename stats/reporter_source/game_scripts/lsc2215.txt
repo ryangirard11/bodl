@@ -1,0 +1,32 @@
+// lsc2215 from batview.scu (decompiled from the BODLS 3.2.4 game with baller)
+// lines touching the stats parts: [26]
+
+local-script lsc2215@2215 {
+    if global468 {
+        global468 = 0
+        global310[0][0] = 1
+    }
+    if (global309 != 0) {
+        global316[global309 - 1] = global310[global294][7] - global316[51]
+        global316[51] = global310[1 - global294][7]
+    }
+    stop-script lsc2221
+    global470 = 1
+    start-script scr260
+    start-script lsc2214
+    if global399 {
+        start-script scr232
+    }
+    global316[54] = global310[global445][7]
+    global316[55] = global310[global444][7]
+    global316[52] = global310[global445][2]
+    global316[53] = global310[global444][2]
+    global316[62] = global309 / 2
+    global316[58] = call-script scr234 global445 1
+    global316[59] = call-script scr234 global444 1
+    global316[60] = call-script scr234 global445 14
+    global316[61] = call-script scr234 global444 14
+    start-script scr315
+    start-script lsc2481
+    current-room matchup
+}

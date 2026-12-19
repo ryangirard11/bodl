@@ -1,0 +1,66 @@
+; BODLS staminafix (3.2.5): community lsc2055 (room-4-2055.scr) with two fixes:
+;  1. strikeout total is counted once (it used to pile up on every re-roll, so an extra stamina could show up after 4 or 8 strikeouts)
+;  2. a stamina strikeout (2nd, 6th, 10th, 14th...) still gives the stamina when all 5 special pitch slots are full (it takes the last slot)
+; build: put this in place of lsc2055 in a decompiled batview.scu (community scripts applied), baller build, extract --lsc2=raw, prefix 'LSC2'+BE size
+local-script lsc2055@2055 {
+    var local0 local1 local2 local3 local4 local5 local6 local7 local8 local9
+
+    local2 = 1
+    for local1 = 14 to 17 + {
+        global319[1 - global294][local2] = local1 * 10
+        inc local2
+    }
+    global319[1 - global294][local2] = 27 * 10
+    inc local2
+    if local0 {
+        local8 = global310[1 - global294][4]
+        local7 = 0
+        for local6 = 0 to 8 + {
+            local7 += global314[local8[local6]][17]
+        }
+        while (global319[1 - global294][local2] && local2 < 10) {
+            inc local2
+        }
+        if (local2 == 10) {
+            if global319[1 - global294][local2] {
+                if (local7 % 4 == 1 && local0 <= 14) {
+                    for local1 = 6 to 10 + {
+                        if (global319[1 - global294][local1] / 10 == 26) {
+                            stop-script 0
+                        }
+                    }
+                    global319[1 - global294][10] = 26 * 10
+                    stop-script 0
+                }
+                local1 = random-between 6 10
+                local4 = global319[1 - global294][local1] / 10
+                local5 = global319[1 - global294][local1] % 10
+                local5 += random-between 0 0
+                local5 = min local5 9
+                global319[1 - global294][local1] = local4 * 10
+                stop-script 0
+            }
+        }
+        if (local0 > 14) {
+            global319[1 - global294][local2] = local0 * 10
+        } else {
+            L00f0:
+            local3 = random-between 18 25
+            local3 = min local3 25
+            if (local7 % 4 == 1 && local9 == 0) {
+                local3 = 26
+                local9 = 1
+            }
+            for local1 = 6 to local2 + {
+                if (global319[1 - global294][local1] / 10 == local3) {
+                    jump L00f0
+                }
+            }
+            global319[1 - global294][local2] = local3 * 10
+        }
+        inc local2
+    }
+    if (local2 <= 10) {
+        array-assign-range global319 (1 - global294) (1 - global294) local2 10 0 0
+    }
+}

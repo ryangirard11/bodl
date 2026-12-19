@@ -1,0 +1,198 @@
+/**
+ * BODLS stats -> side league sheet ("S2 Bottom of the Barrel").
+ * Receives game reports from the BODLS stats reporter and dumps them into the hidden tab "Stats Landing Page".
+ * It touches no other tab.
+ *
+ * Setup (once): open the side league sheet, Extensions > Apps Script, delete what's there, paste this whole file, save.
+ * Then Deploy > New deployment > type "Web app", Execute as "Me", Who has access "Anyone", Deploy.
+ * The web app link it gives you goes in report_settings.txt (url=...), with key= set to KEY below.
+ * After later changes: Deploy > Manage deployments > pencil > Version "New version" > Deploy (the link stays the same).
+ *
+ * Stats Landing Page: one row per kid per game (both teams), with the game info repeated on each row so it's easy
+ * to filter / VLOOKUP / QUERY. Batting and pitching columns are in the same order as the coach tabs' game blocks
+ * (G AB H 1B 2B 3B HR RBI R BB SO SB E | BF HA RA K BB PT B S IP).
+ * When both coaches report the same game it is only written once; the second report just marks it confirmed.
+ */
+
+var KEY = '56444e0429cf';       // side league key: must match key= in report_settings.txt
+var SCRIPT_VERSION = 1;
+var TAB = 'Stats Landing Page';
+var SAME_GAME_MINUTES = 30;     // same teams, score and line score this close together = the same game
+var MISMATCH_HOURS = 3;         // the same matchup reported by the other coach with different numbers gets flagged
+
+var TEAM_NAMES = {101: 'Bombers', 102: 'Fishes', 103: 'Hornets', 104: 'Melonheads', 105: 'Monsters', 106: 'Wombats',
+  122: 'Angels', 123: 'Flippy Floppy Penguins', 124: 'Braves', 125: 'Edgar Allan Crows', 126: 'Red Sox', 127: 'Cubs',
+  128: 'Bean Pushers', 129: 'Reds', 130: 'Goofy Goobers', 131: 'Magic Bats', 132: 'Guangdong Tigers', 133: 'Dreidel Ducks',
+  134: 'Astros', 135: 'Moldy Trees', 136: 'Dodgers', 137: 'Beers', 138: 'Twins', 139: 'Rally Rompers', 140: 'Frickbear Funtimes',
+  141: 'Mets', 142: 'The Feud', 143: 'Phillies', 144: "Average Joe's", 145: 'Lucky Duckies', 146: 'Major Monopolies',
+  147: 'Delvecchio Dingers', 148: 'Cardinals', 149: 'Typhlosion', 150: 'Rainbow River Otters', 151: 'Blue Jays'};
+
+var BAT = ['G', 'AB', 'H', '1B', '2B', '3B', 'HR', 'RBI', 'R', 'BB', 'SO', 'SB', 'E'];
+var PIT = ['BF', 'HA', 'RA', 'K', 'BBA', 'PT', 'B', 'S'];          // report keys; BBA shows as "BB" under pitching
+
+var HEAD = ['Game ID', 'Played', 'Status', 'Reported by', 'Field', 'Online', 'Innings',
+            'Team', 'Team #', 'Side', 'Coach', 'Opponent', 'Opp coach', 'Result', 'Team R', 'Opp R', 'Team line',
+            'Order', 'Kid #', 'Player']
+  .concat(BAT, ['BF', 'HA', 'RA', 'K', 'BB (pitching)', 'PT', 'B', 'S', 'IP', 'Outs', 'Version', 'Received']);
+var C = {};
+HEAD.forEach(function (h, i) { C[h] = i; });
+
+function doGet(e) {
+  return json_({ok: true, script: 'side-league-' + SCRIPT_VERSION, sheet: SpreadsheetApp.getActiveSpreadsheet().getName()});
+}
+
+function doPost(e) {
+  var r;
+  try {
+    var data = JSON.parse(e.postData.contents);
+    if (data.key !== KEY) return json_({ok: false, error: 'wrong league key'});
+    var lock = LockService.getScriptLock();
+    lock.waitLock(30000);
+    try {
+      r = file_(landing_(), data, new Date());
+    } finally {
+      lock.releaseLock();
+    }
+  } catch (err) {
+    return json_({ok: false, error: String(err && err.message || err)});
+  }
+  return json_(r);
+}
+
+function json_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/** The landing tab, with its heading row. Never unhides it. */
+function landing_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(TAB);
+  if (!sh) { sh = ss.insertSheet(TAB); sh.hideSheet(); }
+  if (sh.getMaxColumns() < HEAD.length) sh.insertColumnsAfter(sh.getMaxColumns(), HEAD.length - sh.getMaxColumns());
+  var top = sh.getRange(1, 1, 1, HEAD.length).getValues()[0];
+  if (top.join('|') !== HEAD.join('|')) {
+    sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function rows_(sh) {
+  var n = sh.getLastRow();
+  return n < 2 ? [] : sh.getRange(2, 1, n - 1, HEAD.length).getValues();
+}
+
+function result_(mine, theirs) { return mine > theirs ? 'W' : mine < theirs ? 'L' : 'T'; }
+function ip_(outs) { return Math.round(outs / 3 * 100) / 100; }
+
+/** Files one report. Returns {ok, gameId, result}: new, confirmed, repeat or mismatch (same words the reporter knows). */
+function file_(sh, d, now) {
+  fixNames_(d);
+  var g = d.game, id = String(d.gameId), played = d.played ? new Date(d.played) : now;
+  var side = d.reporter && d.reporter.side || '', coach = d.reporter && d.reporter.coach || '';
+  var me = (side || '?') + (coach ? ' (' + coach + ')' : '');
+  var all = rows_(sh);
+
+  // the same game already here? first by ID, then (the two PCs can count a pitch differently) by teams/score/line
+  var hit = all.filter(function (r) { return String(r[C['Game ID']]) === id; });
+  if (!hit.length) {
+    var la = (g.line.away || []).join(' '), lh = (g.line.home || []).join(' ');
+    hit = all.filter(function (r) {
+      var away = r[C['Side']] === 'away';
+      return Number(r[C['Team #']]) === Number(away ? g.away.teamNo : g.home.teamNo) &&
+             Number(r[C['Team R']]) === Number(away ? g.away.runs : g.home.runs) &&
+             Number(r[C['Opp R']]) === Number(away ? g.home.runs : g.away.runs) &&
+             String(r[C['Team line']]) === (away ? la : lh) &&
+             Math.abs(new Date(r[C['Played']]).getTime() - played.getTime()) < SAME_GAME_MINUTES * 60000;
+    });
+    if (hit.length) id = String(hit[0][C['Game ID']]);
+  }
+
+  if (hit.length) {
+    var by = String(hit[0][C['Reported by']]);
+    if (by.split(', ').indexOf(me) >= 0) return {ok: true, gameId: id, result: 'repeat'};
+    var status = String(hit[0][C['Status']]).indexOf('Check') === 0 ? hit[0][C['Status']] : 'Confirmed by both coaches';
+    setForGame_(sh, all, id, {'Status': status, 'Reported by': by + ', ' + me});
+    // fill in a coach name the first report didn't have
+    all.forEach(function (r, n) {
+      if (String(r[C['Game ID']]) !== id) return;
+      var t = g[r[C['Side']]], o = g[r[C['Side']] === 'away' ? 'home' : 'away'];
+      if (!r[C['Coach']] && t && t.coach) sh.getRange(n + 2, C['Coach'] + 1).setValue(t.coach);
+      if (!r[C['Opp coach']] && o && o.coach) sh.getRange(n + 2, C['Opp coach'] + 1).setValue(o.coach);
+    });
+    return {ok: true, gameId: id, result: 'confirmed'};
+  }
+
+  // a new game. If the other coach already reported this matchup with different numbers, flag both.
+  var result = 'new', status = 'Reported by one coach', seen = {};
+  all.forEach(function (r) {
+    var gid = String(r[C['Game ID']]);
+    if (seen[gid] || r[C['Side']] !== 'away') return;
+    seen[gid] = 1;
+    var by = String(r[C['Reported by']]);
+    var sameMatchup = Number(r[C['Team #']]) === Number(g.away.teamNo) &&
+                      String(r[C['Opponent']]) === String(g.home.team);
+    var close = Math.abs(new Date(r[C['Played']]).getTime() - played.getTime()) < MISMATCH_HOURS * 3600000;
+    var otherCoachOnly = by.indexOf(',') < 0 && by.indexOf(side) !== 0;
+    if (side && sameMatchup && close && otherCoachOnly) {
+      status = 'Check: differs from game ' + gid;
+      setForGame_(sh, all, gid, {'Status': 'Check: differs from game ' + id});
+      result = 'mismatch';
+    }
+  });
+
+  var out = [];
+  ['away', 'home'].forEach(function (s) {
+    var t = g[s], o = g[s === 'away' ? 'home' : 'away'];
+    d.players.filter(function (p) { return p.side === s; })
+             .sort(function (a, b) { return a.slot - b.slot; })
+             .forEach(function (p) {
+      out.push([id, played, status, me, g.fieldName || ('Field ' + g.field), g.online ? 'Yes' : 'No', g.innings,
+                t.team, t.teamNo, s, t.coach || '', o.team, o.coach || '', result_(t.runs, o.runs), t.runs, o.runs,
+                (g.line[s] || []).join(' '), p.slot, p.kid, p.name]
+        .concat(BAT.map(function (k) { return Number(p[k]) || 0; }),
+                PIT.map(function (k) { return Number(p[k]) || 0; }),
+                [ip_(Number(p.OUTS) || 0), Number(p.OUTS) || 0, d.version || '', now]));
+    });
+  });
+  if (out.length) {
+    var at = sh.getLastRow() + 1;
+    if (sh.getMaxRows() < at + out.length - 1) sh.insertRowsAfter(sh.getMaxRows(), out.length);
+    var rng = sh.getRange(at, 1, out.length, HEAD.length);
+    rng.setNumberFormat('General');
+    sh.getRange(at, C['Team line'] + 1, out.length, 1).setNumberFormat('@');   // keep "0 2 1" as text
+    rng.setValues(out);
+  }
+  return {ok: true, gameId: id, result: result};
+}
+
+/** Sets columns on every row of one game. */
+function setForGame_(sh, all, id, values) {
+  all.forEach(function (r, n) {
+    if (String(r[C['Game ID']]) !== id) return;
+    Object.keys(values).forEach(function (h) { sh.getRange(n + 2, C[h] + 1).setValue(values[h]); r[C[h]] = values[h]; });
+  });
+}
+
+/** Fills in team names from team numbers (older reporters sent "Team 137"). */
+function fixNames_(d) {
+  ['away', 'home'].forEach(function (s) {
+    var t = d.game && d.game[s];
+    if (t && TEAM_NAMES[t.teamNo] && /^(Team \d+|\?)?$/.test(String(t.team || ''))) t.team = TEAM_NAMES[t.teamNo];
+  });
+}
+
+/** Optional: run from the editor (pick "testReport", Run) to drop a fake game in, then delete its rows. */
+function testReport() {
+  var p = function (side, slot, kid, name, ab, h) {
+    return {side: side, slot: slot, kid: kid, name: name, G: 1, AB: ab, H: h, '1B': h, '2B': 0, '3B': 0, HR: 0, RBI: 0,
+            R: 0, BB: 0, SO: 0, SB: 0, E: 0, BF: 0, HA: 0, RA: 0, K: 0, BBA: 0, PT: 0, B: 0, S: 0, OUTS: 0};
+  };
+  var d = {gameId: 'TEST' + Date.now(), version: 'test', played: new Date().toISOString(),
+           reporter: {side: 'home', coach: 'Test'},
+           game: {field: 0, fieldName: 'Test Field', online: true, innings: 1, line: {away: [0], home: [1]},
+                  away: {team: 'Bombers', teamNo: 101, runs: 0, hits: 1, errors: 0, coach: ''},
+                  home: {team: 'Fishes', teamNo: 102, runs: 1, hits: 1, errors: 0, coach: 'Test'}},
+           players: [p('away', 1, 1, 'Test Kid A', 3, 1), p('home', 1, 2, 'Test Kid B', 3, 1)]};
+  Logger.log(JSON.stringify(file_(landing_(), d, new Date())));
+}

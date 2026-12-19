@@ -1,0 +1,211 @@
+// lsc2212 from batview.scu (decompiled from the BODLS 3.2.4 game with baller)
+// lines touching the stats parts: [4]
+
+local-script lsc2212@2212 {
+    var local0
+
+    start-script scr56 3 room8 room10 room48 room49 0
+    room39 = 0
+    if global399 {
+        if (global401 == global402) {
+            start-script lsc2155
+        }
+    }
+    start-script lsc2156
+    room28 = 0
+    stop-script lsc2069
+    stop-script lsc2119
+    if (not room36 && not room45) {
+        start-script lsc2198
+    }
+    room45 = 0
+    break-here.multi 5
+    break-until room17
+    if (global442 == 2) {
+        start-script lsc2115
+    }
+    if (room34 == 1) {
+        room10 = global319[1 - global294][1] / 10
+        if (global443 == 1) {
+            start-script lsc2159
+        }
+        room34 = 0
+    } else if (room34 == 2) {
+        room34 = 0
+        if (global442 == 1) {
+            start-script lsc2160
+        }
+    }
+    start-script lsc2158 1
+    if (global420 && actor-get-variable 4 0 != 1) {
+        break-here
+        actor.init 4
+        actor.variable 0 0
+        actor.init 4
+        actor.variable 3 0
+        actor.init 4
+        actor.condition [129]
+        local0 = min 2 (max global261[global292][27] 4)
+        do-animation 4 local0
+        room14 = 2
+        room2 = 25
+        break-until (actor-get-variable 4 0)
+    }
+    if (global443 == 1 && not global420) {
+        if (global518 == 3) {
+            room46 = (357 - 277) / 2 + 277
+            room47 = (room30 - room29) / 2 + room29
+        }
+        if (global261[room8][31] > 80 && not (random 3)) {
+            start-script lsc2141 1092 room8
+        } else if (not (random 10) && not room36) {
+            start-script lsc2141 1089 room8
+        }
+    }
+    room36 = 0
+    if (global518 == 1) {
+        cursor-on
+    } else {
+        cursor-off
+    }
+    room51 = 1
+    global416 = 0
+    global298 = 0
+    global299 = 0
+    global563 = 0
+    break-until (not room38)
+    break-until room25
+    room14 = 0
+    global248 = 0
+    if global399 {
+        global248 = 4
+        start-script.rec scr350 30 1 7 global510 global248
+        do {
+            break-here
+        } until global486
+        dec global486
+    }
+    object.class 95 [32]
+    object.class 12 [32]
+    object.class 11 [32]
+    sprite.init room69
+    sprite.at -500 -500
+    L023c:
+    room50 = 0
+    if (global443 == 2) {
+        if (not global420) {
+            start-script lsc2069
+        }
+    }
+    if (global442 == 2) {
+        start-script lsc2119
+    }
+    if (script-running lsc2219) {
+    } else {
+        room32 = 1
+    }
+    if global420 {
+        break-until room5
+        if (global443 == 2) {
+            start-script lsc2146
+            start-script lsc2145 global421
+            start-script lsc2144
+        }
+        start-script lsc2200
+        object.class 95 [160]
+        object.class 12 [160]
+        object.class 11 [160]
+        start-script lsc2158 2
+        break-until (not room5)
+        break-until global298
+    } else {
+        if (global443 == 1) {
+            if global399 {
+                if (not (script-running lsc2220) && not (script-running lsc2219)) {
+                    room66 = 0
+                    if (not (script-running lsc2167)) {
+                        start-script lsc2167
+                    }
+                }
+            }
+        }
+        break-until (room50 >= 2)
+        if (room50 == 3) {
+            room50 = 0
+            jump L023c
+        }
+        global2 = 2
+        for global202 = 1 to global225 + {
+            actor.init global202
+            actor.animation-speed (6 / global2)
+        }
+        start-script lsc2200
+        object.class 95 [160]
+        object.class 12 [160]
+        object.class 11 [160]
+        break-until (room4 == 2)
+        start-script lsc2158 2
+        break-until room28
+    }
+    room32 = 0
+    stop-script lsc2119
+    if global399 {
+        if global389 {
+            start-script lsc2213
+        }
+    } else {
+        start-script lsc2213
+    }
+    room39 = 1
+    room15 = 0
+    break-here.multi 10
+    break-until (not room5)
+    while (script-running lsc2123) {
+        break-here
+    }
+    if global427 {
+        if (not global416 && global289 != 4 && not (global291 == 2 && global290 == 3) && not global298) {
+            if (in global642 [1 4 3 6]) {
+                global427 = 0
+                array-assign-list global347 0 0 0 2 [0]
+            } else {
+                object.class 89 [146]
+                object.class 90 [146]
+                object.class 91 [146]
+                break-here
+                start-script lsc2218
+                break-until (not room38)
+                chain-script lsc2125
+            }
+        } else {
+            global427 = 0
+            array-assign global347 [0 0 0] 0
+            room39 = 0
+            start-script lsc2163
+        }
+    }
+    if (not global420) {
+        if global399 {
+        } else {
+            start-script lsc2049 7611
+        }
+    } else {
+        actor.init 4
+        actor.variable 0 0
+    }
+    global248 = 0
+    if global399 {
+        global248 = 6
+        start-script.rec scr350 30 1 7 global510 global248
+        do {
+            break-here
+        } until global486
+        dec global486
+    }
+    global2 = 6
+    for global202 = 1 to global225 + {
+        actor.init global202
+        actor.animation-speed (6 / global2)
+    }
+    start-script lsc2218
+}

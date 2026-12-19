@@ -1,0 +1,50 @@
+// scr315 from baseball.scu (decompiled from the BODLS 3.2.4 game with baller)
+// lines touching the stats parts: [1, 4, 5, 6, 8, 10, 37, 38]
+
+script scr315@315 {
+    var local0 local1 local2 local3 local4 local5 local6 local7 local8
+
+    if global744 {
+        if (global746 > 0 && global291 > global745) {
+            global744[global746] = global744[global746] + global291 - global745
+        }
+        global745 = global291
+    }
+    sprintf local0 "%sstats_s%d_g%d.txt" global238 global740 global741
+    local1 = open-file local0 FOR-WRITE
+    undim local0
+    if (local1 < 0) {
+        stop-script 0
+    }
+    sprintf local2 "side,slot,kid,name,G,AB,H,1B,2B,3B,HR,RBI,R,BB,SO,SB,E,BF,HA,RA,K,BBA,PT,B,S,OUTS,score %d-%d,teams %d %d%c%c" global310[global445][7] global310[global444][7] global310[global445][2] global310[global444][2] 13 10
+    write-file.array.u8 local1 local2
+    undim local2
+    for local3 = 0 to 1 + {
+        if (local3 == 0) {
+            local4 = global445
+        } else {
+            local4 = global444
+        }
+        local5 = global310[local4][5]
+        for local6 = 0 to 8 + {
+            local7 = local5[local6]
+            if (local7 > 0) {
+                start-script scr229 local7
+                sprintf local2 "%d,%d,%d,%s,1,%d,%d,%d,%d,%d,%d,%d,%d" local3 (local6 + 1) local7 global263 global314[local7][0] global314[local7][1] global314[local7][7] global314[local7][8] global314[local7][9] global314[local7][10] global314[local7][15] global314[local7][12]
+                write-file.array.u8 local1 local2
+                undim local2
+                sprintf local2 ",%d,%d,%d,%d,%d,%d,%d,%d" global314[local7][5] global314[local7][2] global314[local7][11] global314[local7][14] global314[local7][22] global314[local7][6] global314[local7][21] global314[local7][17]
+                write-file.array.u8 local1 local2
+                undim local2
+                local8 = 0
+                if global744 {
+                    local8 = global744[local7]
+                }
+                sprintf local2 ",%d,%d,%d,%d,%d%c%c" global314[local7][18] global314[local7][16] global314[local7][20] global314[local7][19] local8 13 10
+                write-file.array.u8 local1 local2
+                undim local2
+            }
+        }
+    }
+    close-file local1
+}

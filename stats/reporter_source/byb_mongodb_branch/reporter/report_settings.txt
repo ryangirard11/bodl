@@ -1,0 +1,6 @@
+# BYB-SaveState stats reporter settings
+# url: the league's web link (the stats relay). key: the league key (must match LEAGUE_KEY in the relay's settings).
+# The link is empty until the relay is set up: until then REPORT STATS games wait and are sent once it's filled in.
+url=
+key=2f405957770d7a98
+# savefolder: only if your ScummVM saves are somewhere unusual (Options > Paths in ScummVM), e.g. savefolder=D:\ScummVM saves

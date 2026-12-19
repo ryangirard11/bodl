@@ -1,0 +1,37 @@
+// scr446 from baseball.scu (decompiled from the BODLS 3.2.4 game with baller)
+// lines touching the stats parts: [1, 2, 3, 4, 6, 8, 15, 16, 17, 19, 20, 21, 24, 32, 33]
+
+script scr446@446 {
+    if global791 {
+        undim global791
+        global791 = 0
+    }
+    global790 = global399
+    if (global399 && global544) {
+        sprintf global791 "%s" global544
+    }
+    break-here.multi 2
+    break-until (not (script-running 2089))
+    if (global21 != 8 || not global470) {
+        stop-script 0
+    }
+    if global750 {
+        start-script scr31 global750
+        global750 = 0
+    }
+    global751 = 0
+    global750 = call-script scr30
+    if (not global750) {
+        stop-script 0
+    }
+    sprite.init global750
+    sprite.new
+    sprite.image image2300
+    sprite.state 0
+    sprite.animation-type 0
+    sprite.order 1900
+    sprite.update-type 2
+    sprite.at 230 228
+    global219[global750][1] = 445
+    global219[global750][3] = 83
+}

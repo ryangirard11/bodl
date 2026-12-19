@@ -1,0 +1,114 @@
+// lsc2222 from batview.scu (decompiled from the BODLS 3.2.4 game with baller)
+// lines touching the stats parts: [4, 5, 7]
+
+local-script lsc2222@2222 {
+    var local0 local1 local2
+
+    global742 = 1
+    inc global741
+    global757 = 0
+    start-script scr56 1 0 0 0 0 0
+    global427 = 0
+    array-assign global347 [0 0 0] 0
+    global584 = 0
+    global421 = 0
+    global683 = read-system-ini.i32 "StatsAuditTrail"
+    if global683 {
+        print-system.start
+        print-system.string "Audit stats ON"
+    }
+    global684 = read-system-ini.i32 "StatsAuditWindow"
+    if global684 {
+        print-system.start
+        print-system.string "Audit window ON"
+    }
+    global452 = global430
+    global416 = 0
+    global311 = 0
+    global387 = 0
+    if (not global420) {
+        if (global462 == 4) {
+            global420 = 1
+            global462 = 1
+        } else {
+            global420 = 0
+        }
+    }
+    if global399 {
+        start-script scr232 1
+    }
+    global581 = 0
+    undim global346
+    undim global319
+    dim-array-2d.i16 global319 1 10
+    undim global413
+    dim-array-2d.i16 global413 1 4
+    undim global316
+    dim-array.i16 global316 62
+    if (global321[0] == 0 && global321[1] == 0) {
+        if global399 {
+            for local0 = 0 to 8 + {
+                global321[local0] = global264[local0]
+                global322[local0] = global265[local0]
+            }
+        } else {
+            debug 0
+        }
+    }
+    global310[global444][6] = -1
+    global310[global445][6] = -1
+    start-script lsc2216
+    start-script lsc2483
+    start-script lsc2211
+    start-script scr316
+    start-script lsc2210
+    start-script lsc2164
+    start-script scr273
+    draw-object.image 92 (global289 + 1)
+    draw-object.image 93 (global290 + 1)
+    draw-object.image 94 (global291 + 1)
+    start-script lsc2147
+    override L0219
+    break-here.multi 5
+    global202 = global310[global445][5]
+    local2 = global202[0]
+    local1 = call-script scr254 local2
+    preload-costume local1
+    break-here
+    if (not global420 && not global389) {
+        start-script lsc2141 1089 room8
+    }
+    break-until (not room38)
+    L0219:
+    if global3 {
+        stop-line
+        if (global323 > 1) {
+            stop-line
+            stop-script global323
+            global323 = 0
+        }
+        if (global479 > 1) {
+            stop-line
+            stop-script global479
+            global479 = 0
+        }
+        if (global437 > 0) {
+            stop-script global437
+            global437 = 0
+        }
+        if (not room26) {
+            room26 = -1
+        }
+    } else {
+        override-off
+    }
+    start-script lsc2209
+    break-until room17
+    if (not room26) {
+        room26 = -1
+    }
+    break-until (room26 == 1)
+    room26 = 0
+    room45 = 1
+    start-script lsc2212
+}

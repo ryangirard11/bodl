@@ -1,0 +1,194 @@
+BODLS3.2.5 patcher
+==================
+
+Turns your plain Backyard Baseball 2001 (the CD game, or the plain online game) into BODLS3.2.5. All the online
+scripts come with it, so you don't need to add the online patch's room-*.scr files yourself. Your game folder isn't
+changed: the patched game goes in a folder called BODL, next to it. The folder is always called BODL (since 3.2.2),
+so ScummVM never has to be pointed at a new folder again. The version shows in the bottom-left corner of the game
+(BODLS 3.2.5).
+
+BODLS3.2.5 is a TEST BUILD. Both players in an online game need the same zip.
+
+
+INSTALL
+-------
+1. Unzip the zip straight into your plain Backyard Baseball folder (the one with "baseball 2001.he0" in it).
+   The zip has no folder inside it: the patcher files land right there next to the game. (Windows' "Extract
+   All" suggests a new folder named after the zip; that works too, as long as it is inside or next to the game
+   folder.) A plain CD copy of the game works: the patcher adds all the online scripts.
+   Updating? You can also unzip it straight into the BODL folder you play from now (or an older BODLS folder, such as
+   BODLS3.2.1). The patcher updates that folder (an older one is renamed BODL). It still needs your plain online
+   game folder next to it, or the one it was made from (newer copies remember it in plain_game.txt).
+
+2. Run the patcher. It takes under a minute.
+   Windows:  double-click "Patch BODLS3.2.5.bat".
+   Mac:      double-click "Patch BODLS3.2.5 (Mac).command".
+             The first time, macOS may say it can't check the file: right-click it (or Control-click), choose
+             Open, then Open again. On macOS 15 Sequoia and later that isn't offered: click Done, open System
+             Settings > Privacy & Security, scroll down and click "Open Anyway" next to the patcher's name.
+             If it asks whether Terminal may use a folder (Downloads, Documents...), click Allow.
+             If double-clicking only opens an empty Terminal window: open Terminal, type  bash  and a space,
+             drag the .command file into the window and press Return.
+   Chromebook: see CHROMEBOOK below.
+
+3. In ScummVM: Add Game, pick the BODL folder and keep "Enable online competitive mods" on (or point your
+   existing entry at it with Edit Game). You only do this once: later updates go into the same BODL folder.
+
+4. Play with the shortcut the patcher makes. It starts the game and the stats reporter together:
+   Windows:  "Play BODLS 3.2.5" on your desktop.
+   Mac:      "Play BODL" on your Desktop (leave its Terminal window open while you play).
+   Chromebook / Linux: "Play BODL" in the app launcher.
+   The first time, it asks which ScummVM program to use and lists the copies it finds with their version
+   numbers. Pick the newer one you set up for BODL. It remembers your pick; to pick again, delete
+   play_settings.txt in the BODL folder's "stats" folder.
+   BODL needs ScummVM 2026.4.0 or newer (a daily build works too). Play BODL won't start an older ScummVM: it
+   says which version you have and where to get a new one (https://www.scummvm.org/downloads/), then asks again
+   the next time. ScummVM 2.9 and the earlier 2026 versions are too old.
+
+
+CHROMEBOOK
+----------
+BODL runs in the Chromebook's Linux. (School or work Chromebooks may not allow Linux.)
+a. Turn Linux on: Settings > About ChromeOS > Developers > Linux development environment > Set up. It takes a few
+   minutes and adds a "Linux files" folder in the Files app and a Terminal app.
+b. In the Files app, copy your plain online Backyard Baseball folder (the one with "baseball 2001.he0") into
+   Linux files, and unzip the patcher zip straight into that game folder.
+c. Open the Terminal app, click "penguin", type this line and press Return:
+     bash "$(find ~ -name patch_chromeos.sh -printf '%T@ %p\n' | sort -n | tail -1 | cut -d' ' -f2-)"
+   It makes the BODL folder next to the game, like on Windows and Mac, and adds "Play BODL" to the launcher
+   (in the Linux apps folder).
+d. Install ScummVM in Linux (once). In the Terminal, type these two lines, pressing Return after each (the second
+   one takes a few minutes; answer y if it asks):
+     sudo apt install -y flatpak
+     sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo && sudo flatpak install -y flathub org.scummvm.ScummVM
+   (Linux's own "apt install scummvm" is too old for online play; this one is current.)
+e. Open "Play BODL" from the launcher. The first time, ScummVM opens without the game: click Add Game, pick the
+   BODL folder (in Linux files, next to your game folder) and keep "Enable online competitive mods" on. Quit
+   ScummVM and open Play BODL again: from now on it starts the game and the stats reporter together.
+The Android ScummVM from the Play Store can't be used with the stats reporter (Linux can't see its saves).
+
+
+REPORTING STATS
+---------------
+After a game, click REPORT STATS on the final score screen. The button turns blue (STATS SAVED) and the stats
+reporter sends the game to the league sheet a few seconds later (3.2.x sends to the side league sheet, S2 Bottom
+of the Barrel). Both coaches can click it; the sheet counts the game once. If you started the game without the
+shortcut, nothing is lost: "Send stats now" in the BODL folder's "stats" folder sends anything that hasn't gone.
+More in STATS README.txt in that "stats" folder.
+
+
+GOOD TO KNOW
+------------
+- It needs the plain game (CD or online), the same version this patcher was made from. If your game is different, or is
+  already a modded copy, it stops and says so without writing anything. It checks
+  every file it makes too, so a finished copy is exactly BODLS3.2.5, the same as everyone else's. That matters
+  for online games.
+- Running it again remakes the copy's game files from your originals. Saved games aren't affected (ScummVM keeps
+  them in its own save folder).
+- Nothing to install: on Windows it uses PowerShell (or Python, if PowerShell can't run it and Python is
+  installed); on a Mac it uses the Perl that comes with macOS; on a Chromebook it uses Python 3.
+- The stats reporter on a Mac or Chromebook needs Python 3 (it tells you where to get it if it's missing).
+- Logs tools for online freezes and desyncs are in the BODL folder's "logs" folder (see LOGS README.txt there).
+
+
+NEW IN 3.2.5 (test build)
+-------------------------
+3.2.5 is everything that was in the 3.2.4 test build (3.2.4 was never launched), plus the ScummVM check.
+- ScummVM 2026.4.0 or newer is required: "Play BODL" (Windows, Mac and Chromebook) won't start an older ScummVM
+  and tells you where to get a new one. Daily builds (2026.4.1git and later) are fine. When it lists the
+  ScummVM copies it found, old ones are marked TOO OLD.
+- Windows: the first time you open the "Play BODLS" shortcut, it asks you to pick the ScummVM program you play
+  BODL with (scummvm.exe) and lists the copies it finds with their versions. Before, it took the first ScummVM it
+  found, which could be an old copy.
+- Mac: the stats reporter works on a Mac. The Mac patcher puts "Play BODL" on your Desktop, which starts ScummVM
+  and the reporter together in one Terminal window. Before, opening report_stats.py by itself in Terminal gave a
+  screen of "command not found" errors.
+- Chromebook: a patcher and "Play BODL" launcher for ChromeOS's Linux (see CHROMEBOOK above).
+- Stats from disconnected games: the online save now also keeps pitcher outs and the kids' names, so if an online
+  game never reaches the final out, the stats reporter sends that game's stats from its last save as an
+  "unfinished" game (when you quit with "Play BODL", or once the save has sat for 30 minutes). If you resume it
+  and finish it later, the finished game replaces the unfinished one in the sheet. Resuming also brings back
+  each pitcher's outs now. See stats/STATS README.txt.
+- All the online scripts are in the patcher: the community's 27 room-*.scr files (the 20 that used to come from
+  your own game folder, plus the 7 BODLS already shipped). Everyone gets the same set, so two players can't be
+  on different online scripts, and a plain CD copy of the game is all you need before patching.
+- Strikeout on a caught steal: when a batter strikes out on the same pitch a runner is caught stealing for the
+  third out, the next kid in the order leads off next inning. Before, the kid who struck out came back up.
+- Replays: online games are recorded, and you can watch them again in the game. On the main menu, click the
+  green "Replays" sign under the Single Game window, pick a game (< > arrows, newest first) and an at-bat; the
+  game replays from there to the end of the recording, the way you saw it, with your mouse pointer drawn as an
+  arrow (yellow while you clicked). Press Esc to stop; at the end it goes back to the main menu. Only games
+  played as Prince Rupert (with saves) can be replayed. Files go in your ScummVM save folder (replay_s*_g*.rpb,
+  replay_s*_g*_h*.rec, online_RPL*.sav, replay_index.ini, about 1-2 MB per game); the newest 10 games are kept.
+  Replays don't send anything, save anything or report stats.
+  Replays also show the bat you picked (Power, Line Drive, Grounder, Bunt) and your stance locator (games
+  recorded on this build or newer). While a replay runs, clicks and keys are ignored; Esc stops it.
+  Replay fixes (Dec 18): pitches no longer get stuck when your team is pitching, and the menu music stops when a
+  replay starts. A thumbs up/down yell during a replay no longer stops the game with an error (yells are silent in
+  replays). Dec 19: your own pitches fly to the plate again, the pitch you threw lights up in the menu, old
+  replay pointers no longer pile up after a play, and clicks on the batting screen are ignored during a replay. Your own pitches no longer
+  pause about 10 seconds before the throw. Fielding view: runners show up when your team is in the field, and
+  plays run at real speed instead of slowly catching up on the throw. Fielders now move exactly as they did in
+  the game when your team is in the field. A time out no longer stops the replay: the time-out
+  screen shows for 3 seconds, then the game goes on with any pitcher or lineup change made in it.
+- Quantum Field: the satellite and its solar panel (third base side) and the lunar module (first base side) are
+  solid now: the ball and the fielders both stop at them. The rest of foul ground is open. Before, two
+  invisible lines just outside the foul lines stopped every fielder, while the ball rolled right over them
+  and under the objects. Both players need this zip for online games.
+- New team: the Infield Flies (in the Chicago Cubs' slot, NL Central, blue and red). Their logo is the fly from
+  the game's own INFIELD FLY pop-up. Both players need this zip, or the other computer still shows the Cubs.
+- The patcher zip has no folder inside it, so unzipping puts the patcher files straight where you unzip
+  (the game folder). The patcher leaves its own files out of the BODL copy.
+- Apart from that, the game is otherwise the same as 3.2.3 (and the version number in the corner).
+
+
+WHAT'S IN BODLS
+---------------
+Fields and stadiums
+- 25 field slots: the ten original fields, the Sandlot, the Backyard Lot, the Polo Grounds, Fenway Park and
+  11 stadiums (including County Stadium with Ben's broadcast booth and a cheering crowd), offline and online.
+- Field physics set to the league's spec. Field-based player boosts and nerfs are off.
+- The Sandlot's fielding shifts are fixed (no outfielder stands at home plate; in the "outfield in" shifts the
+  outfielders stay in the outfield).
+
+Teams
+- 18 new or renamed teams with their own names, logos and colours, including the Milwaukee Beers, Dreidel Ducks,
+  Goofy Goobers, Guangdong Tigers, Flippy Floppy Penguins, The Feud, Magic Bats (Diamondbacks purple), Moldy
+  Trees (in the Twins' slot), Infield Flies (in the Cubs' slot), Frickbear Funtimes, Average Joe's (red and yellow), Delvecchio Dingers, Lucky
+  Duckies and Rainbow River Otters. The Kansas City Royals are in their own slot, as in the plain game.
+- Leah Wayne is Baseball Jesus; Quentin King is renamed.
+
+Online play
+- Online save: both computers save at every at-bat. If a game crashes, the next game between the same two coaches
+  offers to pick it up where it stopped; the host picks which of the last 3 saves to start from. Power-ups come
+  back too.
+- A warning when the two players are on different versions (shows on 3.1.10 and later).
+- The announcer is always off online (offline games follow your setting).
+- THUMB YELLS ON / OFF on the Online Play sign-in screen mutes the thumbs up/down cheers on your computer.
+- No "Are you still there?" timer online.
+- All 27 online scripts come with the patcher, so every copy has the same ones and nothing has to be added by hand.
+
+Fixes
+- After a triple play, the right batter leads off. A tag can't force out a runner across the field. A pitcher
+  covering a base stays on the bag. Runner fixes on fly balls and trailing runners. Switch hitters bat from the
+  correct side.
+- A crash right after a walk ("readArray: Reference to zeroed array pointer!") is fixed.
+
+Stats and logs
+- REPORT STATS button and stats reporter (see REPORTING STATS above).
+- Desync, stats and outs logs, with WAIT lines that show what each computer was waiting for when a game froze.
+- The version watermark in the corner, so screenshots show which build was played.
+
+
+EARLIER VERSIONS (short)
+------------------------
+3.2.4  Test build only, never launched; all of it is in 3.2.5.
+3.2.3  Launched 2026-12-03 (3.2.2 plus the Royals back in their own slot).
+3.2.2  BODL folder name; online resume brings back power-ups; online saves match more often; walk crash fixed;
+       Average Joe's red and yellow; Magic Bats in Diamondbacks purple; Moldy Trees to the Twins' slot.
+3.2.1  Online save prompt shows again on reconnect; freeze WAIT logging; announcer off online; THUMB YELLS
+       setting; stats go to the side league sheet; same fielding-error script for everyone; log trimming.
+3.1.14 Sandlot shifts fixed.        3.1.13 City names for five teams.
+3.1.12 Dingers, Lucky Duckies, Rainbow River Otters.      3.1.11 Average Joe's.
+3.1.10 Ben's booth, online save picker, version warning.  3.1.9  Moldy Trees, Frickbear Funtimes.
+3.1.7  Six new teams, field boosts off.                    3.1.0  REPORT STATS and the watermark.

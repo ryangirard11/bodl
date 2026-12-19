@@ -1,0 +1,5 @@
+# BODLS stats reporter settings  (SIDE LEAGUE: S2 Bottom of the Barrel)
+# url: the league sheet's web app link. key: the league key (must match the sheet's script).
+url=https://script.google.com/macros/s/AKfycbzBlqBtk-YuJ1k4not-uww7Fy3v43374HYx2XI2j4PALYVSOxBTHM6AAzfgj0OAb3Nu/exec
+key=56444e0429cf
+# savefolder: only if your ScummVM saves are somewhere unusual (Options > Paths in ScummVM), e.g. savefolder=D:\ScummVM saves

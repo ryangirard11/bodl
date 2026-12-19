@@ -1,0 +1,5 @@
+BODLS 3.2.5 (2026-12-14) = the 3.2.4 test build renamed (3.2.4 never launched), on both the final and pre-stadium trees:
+  vbump.py <tree> BODLS3.2.4 BODLS3.2.5   (online version code 30205)
+  mkwm.py  <tree> "BODLS 3.2.4" "BODLS 3.2.5"
+  batview.scu: build=BODLS3.2.4%c -> build=BODLS3.2.5%c   (savestats.py's save line; vbump does not catch it)
+Play BODL (stats/report_stats.py MIN_SCUMMVM, report_stats.ps1 $MINSCUMMVM) refuses ScummVM older than 2026.4.0.

@@ -1,0 +1,104 @@
+// lsc2094 from matchup.scu (decompiled from the BODLS 3.2.4 game with baller)
+// lines touching the stats parts: [4, 5]
+
+local-script lsc2094@2094 {
+    var local0 local1 local2 local3
+
+    if (local1 == 2 && global750 && local0 == global750) {
+        if global751 {
+            assign-string local2 "Stats saved"
+            assign-string local3 "The stats reporter will send this game to the league sheet"
+        } else {
+            assign-string local2 "Report stats"
+            assign-string local3 "click here to send this game's stats to the league sheet"
+        }
+    }
+    case local1 {
+        2 {
+            case local0 {
+                global595[1][0] {
+                    case global426 {
+                        3 {
+                            assign-string local2 "LEave game"
+                            assign-string local3 "click here to return to THE CLUB HOUSE"
+                        }
+                        4 {
+                            if global470 {
+                                assign-string local2 "Around the league"
+                                assign-string local3 "click here to see results from AROUND THE LEAGUE"
+                            } else {
+                                assign-string local2 "Roster"
+                                assign-string local3 "click here to return to your Roster"
+                            }
+                        }
+                        else {
+                            if global470 {
+                                assign-string local2 "Team Page"
+                                assign-string local3 "Click here to return to your team page"
+                            } else {
+                                assign-string local2 "Roster"
+                                assign-string local3 "click here to return to your Roster"
+                            }
+                        }
+                    }
+                }
+                global595[3][0] {
+                    if (global309 == -1) {
+                        assign-string local2 "Play ball!"
+                        assign-string local3 "click here to PLAY BALL!"
+                    } else if (global426 == 4) {
+                        assign-string local2 "Around the league"
+                        assign-string local3 "click here to see results from AROUND THE LEAGUE"
+                    } else if global470 {
+                        assign-string local2 "Team page"
+                        assign-string local3 "click here to return to your team page"
+                    } else {
+                        assign-string local2 "Roster"
+                        assign-string local3 "Click here to return to your Roster"
+                    }
+                }
+            }
+        }
+        6 {
+            if (local0 == global595[2][0]) {
+                assign-string local2 "Hurry Up!"
+                assign-string local3 "Click here to tease your slow opponent."
+            }
+        }
+        3 {
+            case local0 {
+                494 {
+                    if (object-get-class local0 [32]) {
+                        if (global310[global445][0] != 1) {
+                            assign-string local2 "Away Team"
+                            assign-string local3 "click here to switch your team to be the Away team"
+                        } else {
+                            assign-string local2 "You are the Away Team"
+                            assign-string local3 "You bat first"
+                        }
+                    }
+                }
+                495 {
+                    if (object-get-class local0 [32]) {
+                        if (global310[global444][0] != 1) {
+                            assign-string local2 "Home team"
+                            assign-string local3 "click here to switch your team to be the Home team"
+                        } else {
+                            assign-string local2 "You are the Home Team"
+                            assign-string local3 "You pitch first"
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (local2 || local3) {
+        start-script scr86 local2 local3
+        if local2 {
+            undim local2
+        }
+        if local3 {
+            undim local3
+        }
+    }
+}
