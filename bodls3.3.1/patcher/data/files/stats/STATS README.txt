@@ -5,7 +5,7 @@ BODLS 3.2.x sends games to the side league sheet (S2 Bottom of the Barrel).
 
 Windows
 -------
-Play with the "Play BODLS 3.2.5" shortcut on your desktop (the patcher puts it there). It starts the game and the
+Play with the "Play BODLS 3.3.1" shortcut on your desktop (the patcher puts it there). It starts the game and the
 stats reporter together. The reporter is the small window that appears in your taskbar: leave it there. It closes by
 itself when you quit the game.
 
@@ -60,3 +60,7 @@ Settings
 --------
 
 report_settings.txt holds the sheet's link and the league key. Don't change them unless the league tells you to.
+
+Shared replays (3.3.1): when "Play BODL" starts, the reporter also looks in the ScummVM save folder for one-file
+replays (replay_<coach>_vs_<coach>_s#_g#.rpb) that are not in the Replays list yet and adds them to replay_index.ini,
+so a replay someone sent you shows up in the game. Nothing is sent anywhere for this.

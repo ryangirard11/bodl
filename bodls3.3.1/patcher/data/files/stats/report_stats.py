@@ -20,7 +20,7 @@ Settings are in report_settings.txt next to this file (url= the sheet's web app 
 ChromeOS/Linux players: "Play BODL" in the launcher (the patcher adds it), or  bash play_bodl.sh  in this folder.
 Mac players: double-click "Play BODL (Mac).command" in this folder (or the "Play BODL" file the patcher puts on
 the Desktop). Windows players use the "Play BODLS" shortcut / "Start stats reporter.bat" (no Python needed)."""
-import glob, gzip, hashlib, json, os, re, subprocess, sys, time, urllib.request
+import glob, gzip, hashlib, json, os, re, struct, subprocess, sys, time, urllib.request
 from datetime import datetime, timezone
 
 HELPER = 'py-3'
@@ -164,7 +164,7 @@ def find_saves():
     for d in PLACES:
         if not os.path.isdir(d): continue
         for p in glob.glob(os.path.join(d, '*online_*_[0-2].sav')) + glob.glob(os.path.join(d, '*', '*online_*_[0-2].sav')):
-            if re.search(r'online_RPL\d+x', os.path.basename(p)): continue   # replay checkpoint copies (3.2.5), not games
+            if re.search(r'online_RPL(\d+x|tmp)', os.path.basename(p)): continue   # replay checkpoint copies (3.2.5), not games
             grp = p[:-6]
             if grp not in newest or os.path.getmtime(p) > os.path.getmtime(newest[grp]): newest[grp] = p
     return sorted(newest.values(), key=os.path.getmtime)
@@ -524,9 +524,82 @@ def play(cfg):
     print('ScummVM closed. Reporter stopped.')
 
 
+RPB = re.compile(r'^(.*?)(replay_(.+)_vs_(.+)_s(\d+)_g(\d+)\.rpb)$')
+
+
+def replay_rows(path):
+    """the Replays list rows of a one-file replay (3.3.1 .rpb): one per at-bat checkpoint save inside it (event 10)"""
+    d = open(path, 'rb').read()
+    if d[:2] == b'\x1f\x8b': d = gzip.decompress(d)
+    rows, p = [], 0
+    while p + 16 <= len(d):
+        ms, ty, se, n = struct.unpack_from('<4i', d, p)
+        if ty <= 0 or n < 0 or p + 16 + 4 * n > len(d): break
+        if ty == 10 and n >= 2:
+            ab, ln = struct.unpack_from('<2i', d, p + 16)
+            t = d[p + 24:p + 24 + ln].replace(b'\x00', b'').decode('latin-1')
+            sec, v = None, {}
+            for line in t.splitlines():
+                m = re.match(r'^\[(.+)\]$', line.strip())
+                if m: sec = m.group(1); continue
+                if '=' in line and sec in ('players', 'game', 'home', 'visitor'):
+                    k, x = line.split('=', 1); v[sec + '.' + k.strip()] = x.strip()
+            try:
+                home = v.get('players.mehome') == '2'
+                hr, vr = int(v.get('home.runs', 0)), int(v.get('visitor.runs', 0))
+                mine, theirs = (hr, vr) if home else (vr, hr)
+                rows.append((ab, int(v['game.half']), int(v['game.outs']), mine * 100 + theirs, int(v['game.batter']),
+                             int((v.get('game.homebatting') == '1') == home)))
+            except (KeyError, ValueError):
+                pass
+        p += 16 + 4 * n
+    return rows
+
+
+def add_shared_replays():
+    """a shared one-file replay dropped in the save folder: give it this game's file name start and list it in
+    replay_index.ini, so it shows in the game's Replays panel (the game itself can't look through the folder)"""
+    target = find_game_target()
+    for d in PLACES:
+        if not os.path.isdir(d): continue
+        names = os.listdir(d)
+        pfxs = [target + '-'] if target else [n[:-len('replay_index.ini')] for n in names if n.endswith('replay_index.ini')]
+        if len(pfxs) != 1: continue
+        pfx = pfxs[0]
+        for n in names:
+            m = RPB.match(n)
+            if m and m.group(1) != pfx and not os.path.exists(os.path.join(d, pfx + m.group(2))):
+                try: os.replace(os.path.join(d, n), os.path.join(d, pfx + m.group(2)))
+                except OSError: pass
+        idx = os.path.join(d, pfx + 'replay_index.ini')
+        t = text(idx) if os.path.exists(idx) else '[list]\r\nn=0\r\n'
+        listed = set(re.findall(r'^f=(.+?)\s*$', t, re.M))
+        added = 0
+        for n in sorted(os.listdir(d), key=lambda n: os.path.getmtime(os.path.join(d, n))):
+            m = RPB.match(n)
+            if not m or m.group(1) != pfx or m.group(2) in listed: continue
+            try: rows = replay_rows(os.path.join(d, n))
+            except (OSError, ValueError, struct.error, EOFError): continue
+            if not rows: continue
+            k = re.search(r'^\[list\]\s*^n=(\d+)', t, re.M)
+            slot = (int(k.group(1)) if k else 0) + 1
+            t = re.sub(r'^(\[list\]\s*^n=)\d+', lambda x: x.group(1) + str(slot), t, count=1, flags=re.M) if k else '[list]\r\nn=%d\r\n' % slot + t
+            sec = ['[g%d]' % slot, 's=%d' % (100000 + slot), 'g=' + m.group(6), 'n=%d' % len(rows), 'opp=' + m.group(4),
+                   'f=' + m.group(2), 'me=' + m.group(3), 'you=' + m.group(3)]
+            for j, r in enumerate(rows, 1):
+                sec += ['%s%d=%d' % (c, j, x) for c, x in zip('ahorbt', r)]
+            t = t.rstrip('\r\n') + '\r\n' + '\r\n'.join(sec) + '\r\n'
+            listed.add(m.group(2)); added += 1
+        if added:
+            open(idx, 'wb').write(t.encode('latin-1'))
+            print('Added %d shared replay%s to the Replays list.' % (added, '' if added == 1 else 's'))
+
+
 def main():
     cfg = settings()
     trim_logs()
+    try: add_shared_replays()
+    except Exception as e: print('Shared replays: %s' % e)
     if '--test' in sys.argv:
         reps = find_reports()
         if not reps: sys.exit('No reports found yet. Click REPORT STATS after a game first.')

@@ -203,7 +203,7 @@ function Find-Saves {
         foreach ($dd in $dirs) {
             foreach ($f in @(Get-ChildItem -LiteralPath $dd -Filter '*online_*_*.sav' -File -ErrorAction SilentlyContinue)) {
                 if ($f.Name -notmatch '_[0-2]\.sav$') { continue }
-                if ($f.Name -match 'online_RPL\d+x') { continue }   # replay checkpoint copies (3.2.5), not games
+                if ($f.Name -match 'online_RPL(\d+x|tmp)') { continue }   # replay checkpoint copies (3.2.5), not games
                 $grp = $f.FullName.Substring(0, $f.FullName.Length - 6)
                 if (-not $newest.ContainsKey($grp) -or $f.LastWriteTimeUtc -gt $newest[$grp].LastWriteTimeUtc) { $newest[$grp] = $f }
             }
@@ -491,6 +491,94 @@ function New-PlayShortcut {
     Write-Host "Made the '$label' shortcut on your desktop (and in $GAME)." -ForegroundColor Green
 }
 
+# ---------- shared replays: list a one-file replay (.rpb) someone dropped in the save folder ----------
+function Read-GameBytes([string]$path) {
+    $raw = [System.IO.File]::ReadAllBytes($path)
+    if ($raw.Length -ge 2 -and $raw[0] -eq 0x1f -and $raw[1] -eq 0x8b) {
+        $in = New-Object System.IO.MemoryStream(,$raw)
+        $gz = New-Object System.IO.Compression.GZipStream($in, [System.IO.Compression.CompressionMode]::Decompress)
+        $out = New-Object System.IO.MemoryStream
+        $gz.CopyTo($out); $gz.Close()
+        $raw = $out.ToArray()
+    }
+    return ,$raw
+}
+
+function Get-ReplayRows([string]$path) {
+    # one row per at-bat checkpoint save inside the file (event 10): at-bat, half, outs, runs (mine*100+theirs), batter, my team bats
+    $d = Read-GameBytes $path
+    $rows = New-Object System.Collections.ArrayList
+    $p = 0
+    $enc = [System.Text.Encoding]::GetEncoding(28591)
+    while ($p + 16 -le $d.Length) {
+        $ty = [BitConverter]::ToInt32($d, $p + 4); $n = [BitConverter]::ToInt32($d, $p + 12)
+        if ($ty -le 0 -or $n -lt 0 -or ($p + 16 + 4 * $n) -gt $d.Length) { break }
+        if ($ty -eq 10 -and $n -ge 2) {
+            $ab = [BitConverter]::ToInt32($d, $p + 16); $ln = [BitConverter]::ToInt32($d, $p + 20)
+            $t = $enc.GetString($d, $p + 24, $ln).Replace([string][char]0, '')
+            $v = @{}; $sec = $null
+            foreach ($line in ($t -split "`r?`n")) {
+                if ($line.Trim() -match '^\[(.+)\]$') { $sec = $matches[1]; continue }
+                if ($line -match '^([^=]+)=(.*)$' -and @('players', 'game', 'home', 'visitor') -contains $sec) { $v["$sec.$($matches[1].Trim())"] = $matches[2].Trim() }
+            }
+            if ($v.ContainsKey('game.half') -and $v.ContainsKey('game.outs') -and $v.ContainsKey('game.batter')) {
+                $mehome = ($v['players.mehome'] -eq '2')
+                $hr = [int]$v['home.runs']; $vr = [int]$v['visitor.runs']
+                if ($mehome) { $mine = $hr; $theirs = $vr } else { $mine = $vr; $theirs = $hr }
+                $bats = [int](($v['game.homebatting'] -eq '1') -eq $mehome)
+                [void]$rows.Add(@($ab, [int]$v['game.half'], [int]$v['game.outs'], ($mine * 100 + $theirs), [int]$v['game.batter'], $bats))
+            }
+        }
+        $p += 16 + 4 * $n
+    }
+    return ,$rows
+}
+
+function Add-SharedReplays([string]$target) {
+    # the game can't look through a folder, so a dropped .rpb gets this game's file name start and a line in replay_index.ini
+    $rx = '^(.*?)(replay_(.+)_vs_(.+)_s(\d+)_g(\d+)\.rpb)$'
+    foreach ($d in $places) {
+        if (-not (Test-Path -LiteralPath $d -PathType Container)) { continue }
+        $names = @(Get-ChildItem -LiteralPath $d -File | ForEach-Object { $_.Name })
+        if ($target) { $pfxs = @($target + '-') } else { $pfxs = @($names | Where-Object { $_.EndsWith('replay_index.ini') } | ForEach-Object { $_.Substring(0, $_.Length - 16) }) }
+        if ($pfxs.Count -ne 1) { continue }
+        $pfx = $pfxs[0]
+        foreach ($n in $names) {
+            if ($n -match $rx -and $matches[1] -ne $pfx) {
+                $to = Join-Path $d ($pfx + $matches[2])
+                if (-not (Test-Path -LiteralPath $to)) { try { Move-Item -LiteralPath (Join-Path $d $n) -Destination $to } catch {} }
+            }
+        }
+        $idx = Join-Path $d ($pfx + 'replay_index.ini')
+        if (Test-Path -LiteralPath $idx) { $t = Read-GameText $idx } else { $t = "[list]`r`nn=0`r`n" }
+        $listed = @{}
+        foreach ($m in [regex]::Matches($t, '(?m)^f=(.+?)\s*$')) { $listed[$m.Groups[1].Value] = 1 }
+        $added = 0
+        foreach ($f in @(Get-ChildItem -LiteralPath $d -File | Sort-Object LastWriteTimeUtc)) {
+            if ($f.Name -notmatch $rx) { continue }
+            $m1 = $matches[1]; $file = $matches[2]; $me = $matches[3]; $opp = $matches[4]; $g = $matches[6]
+            if ($m1 -ne $pfx -or $listed.ContainsKey($file)) { continue }
+            try { $rows = Get-ReplayRows $f.FullName } catch { continue }
+            if ($rows.Count -eq 0) { continue }
+            $k = [regex]::Match($t, '(?m)^\[list\]\s*^n=(\d+)')
+            if ($k.Success) { $slot = [int]$k.Groups[1].Value + 1; $t = $t.Substring(0, $k.Groups[1].Index) + $slot + $t.Substring($k.Groups[1].Index + $k.Groups[1].Length) }
+            else { $slot = 1; $t = "[list]`r`nn=1`r`n" + $t }
+            $sec = @("[g$slot]", "s=$(100000 + $slot)", "g=$g", "n=$($rows.Count)", "opp=$opp", "f=$file", "me=$me", "you=$me")
+            $j = 0
+            foreach ($r in $rows) {
+                $j++
+                for ($c = 0; $c -lt 6; $c++) { $sec += ('ahorbt'[$c] + $j + '=' + $r[$c]) }
+            }
+            $t = $t.TrimEnd("`r", "`n") + "`r`n" + ($sec -join "`r`n") + "`r`n"
+            $listed[$file] = 1; $added++
+        }
+        if ($added -gt 0) {
+            [IO.File]::WriteAllBytes($idx, [System.Text.Encoding]::GetEncoding(28591).GetBytes($t))
+            Write-Host "Added $added shared replay(s) to the Replays list."
+        }
+    }
+}
+
 function Start-Play($cfg) {
     $host.UI.RawUI.WindowTitle = 'BODLS stats reporter (closes when you quit the game)'
     $exe = Find-ScummVM
@@ -505,6 +593,7 @@ function Start-Play($cfg) {
     [IO.File]::WriteAllText($PLAYCFG, "picked=$exe`r`n")
     try { Clear-OldGameFiles } catch {}
     $target = Find-GameTarget $exe
+    try { Add-SharedReplays $target } catch { Write-Host "Shared replays: $($_.Exception.Message)" -ForegroundColor Yellow }
     if ($target) {
         Write-Host "Starting $(Split-Path -Leaf $GAME)..."
         $proc = Start-Process -FilePath $exe -ArgumentList $target -PassThru

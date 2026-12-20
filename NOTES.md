@@ -33,7 +33,7 @@ league with friends, and wants mods that stay in sync online. He isn't a program
 - **Don't test wall physics unless asked.**
 - **Field boosts are OFF for now** (Kimmy at Eckman Acres, Ernie at Steele Stadium, all stadium `player_boosts`).
   Ryan said this is temporary and he'll revert later: `fieldboosts_off.py --on`, steps in
-  `bodls3.2.5/fields/FIELD_BOOSTS_OFF.md`. Kept: Maria, Barbara Jones stamina, Marky Red Sox, online-patch boosts.
+  `bodls3.3.1/fields/FIELD_BOOSTS_OFF.md`. Kept: Maria, Barbara Jones stamina, Marky Red Sox, online-patch boosts.
   [[field-boosts-off]]
 - Wild hops are back ON (helogo scr39 tests `== 9`). Paveway plays identical to Cement Gardens. [[field-physics]]
 - Announcer (play-by-play and commentary) is always off online; old team names in announcer lines are fine.
@@ -50,7 +50,7 @@ league with friends, and wants mods that stay in sync online. He isn't a program
   them for baseball2001 whenever they exist), so editing those scripts inside the game files does nothing. BODLS
   ships its own 1-11, 1-39, 2-239, 3-2076, 4-2217, 40-2106 (online patch code + BODLS change). Since 2026-12-14 the
   3.2.5 patcher ships the other 21 unchanged too (from Ryan's clean "(2" folder; copies in
-  `bodls3.2.5/fields/scr/online_patch_community/`), so a plain CD game is enough and every copy has the same set.
+  `bodls3.3.1/fields/scr/online_patch_community/`), so a plain CD game is enough and every copy has the same set.
   If you edit one of those scripts, regenerate its `.scr` from the build.
 - Birthday boosts (scr242/241) run online and depend on each PC's date: a desync risk.
 
@@ -65,7 +65,7 @@ league with friends, and wants mods that stay in sync online. He isn't a program
 | What | Version / where | Notes |
 |---|---|---|
 | **Latest launched** | **BODLS 3.2.3**, `bodls3.2.3/` (launched 2026-12-03, zip sha1 d31f331b) | = last 3.2.2 build renamed. [[bodls-3-2-3]] |
-| **Open test build** | **BODLS 3.2.5**, `bodls3.2.5/` (zip sha1 74fc92af, 2026-12-19 replay fixes round 7 + Infield Flies; kstealfix + replay recorder `replayrec.py` + in-game replays `replayrec2.py`/`replayplay.py`/`replayui.py` (main-menu Replays sign) + `replaybats.py` (bat pick + stance badge in replays, clicks ignored during replays) [[game-replay]] + zip has NO top folder, patcher skips its own files when unzipped loose into the game folder) | = the 3.2.4 test build renamed (3.2.4 never launched; moved to `_archive/old_versions/bodls3.2.4/`): ScummVM picker on first "Play BODL", Mac stats reporter, ChromeOS patcher, stats from disconnected games (`savestats.py`; needs SideLeague.gs v4), all 27 community online scripts shipped (plain CD game is enough), and **Play BODL refuses ScummVM older than 2026.4.0** (Ryan 2026-12-14; daily builds 2026.4.1git+ pass; his PC runs 2026.4.1git32165), and (2026-12-14 rebuild) a batter who strikes out on a caught-stealing 3rd out no longer leads off next inning (`source/kstealfix.py`). Stamina fix for community room-4-2055.scr built but ON HOLD (Ryan: BBOL works, suspects something BODLS did); `fields/source/room-4-2055.staminafix.scr.onhold`. Wild pitches are hard-off in community `room-4-2059.scr` (lsc2059 room57 = 0). **All new main-line changes go here.** Not run on real Windows/Mac/Chromebook yet. [[bodls-3-2-4]] |
+| **Open test build** | **BODLS 3.3.1**, `bodls3.3.1/` (zip sha1 2c23c602, 2026-12-20 = the 3.2.5 build renamed 3.3.1 by Ryan (3.2.5 moved to `_archive/old_versions/`; online code 30301) + one-file replays `replayonefile.py` (one `replay_<me>_vs_<opp>_s#_g#.rpb` per game with the checkpoints inside; Play BODL lists a dropped shared .rpb in the Replays panel). Ryan: 3.3.1 ends with this change, later changes go in the next version. Before: replay fixes round 7 + Infield Flies; kstealfix + replay recorder `replayrec.py` + in-game replays `replayrec2.py`/`replayplay.py`/`replayui.py` (main-menu Replays sign) + `replaybats.py` (bat pick + stance badge in replays, clicks ignored during replays) [[game-replay]] + zip has NO top folder, patcher skips its own files when unzipped loose into the game folder) | = the 3.2.4 test build renamed (3.2.4 never launched; moved to `_archive/old_versions/bodls3.2.4/`): ScummVM picker on first "Play BODL", Mac stats reporter, ChromeOS patcher, stats from disconnected games (`savestats.py`; needs SideLeague.gs v4), all 27 community online scripts shipped (plain CD game is enough), and **Play BODL refuses ScummVM older than 2026.4.0** (Ryan 2026-12-14; daily builds 2026.4.1git+ pass; his PC runs 2026.4.1git32165), and (2026-12-14 rebuild) a batter who strikes out on a caught-stealing 3rd out no longer leads off next inning (`source/kstealfix.py`). Stamina fix for community room-4-2055.scr built but ON HOLD (Ryan: BBOL works, suspects something BODLS did); `fields/source/room-4-2055.staminafix.scr.onhold`. Wild pitches are hard-off in community `room-4-2059.scr` (lsc2059 room57 = 0). **All new main-line changes go here.** Not run on real Windows/Mac/Chromebook yet. [[bodls-3-2-4]] |
 | Newest franchise patcher | "BODLS3.2.2 Franchise", `franchise_mode/patcher/` (zip md5 38d6e341 = franchise1-32 + 2026-12-08 coach sim fixes; READ ME rewritten by feature 2026-12-08) | Side build, single-player Season mode. [[franchise-personalities]] |
 | Bench players | "BODLS3.2.2 Bench", `bench_study/build322/` | Side build. [[bench-players]] |
 | Save-state only | "BYB-SaveState1.1", `saveonly/` (zip 9d284eda; 1.0 moved to `_archive/old_side_builds/saveonly/`) | Clean game + online save/resume + REPORT STATS. [[save-state-branch]] |
@@ -96,7 +96,7 @@ Open items:
 | Path | What |
 |---|---|
 | `HANDOFF.md` | Short current status (rewritten 2026-12-08). The 2026-12-01 full handoff is in `_archive/readme_backups_2026-12-08/`. |
-| `_archive/` | Superseded releases `old_versions/bodls3.0.12`-`bodls3.2.2`, old Bench/SaveState builds, READ ME backups (moved 2026-12-08, nothing deleted; see its README). Only 3.2.3 and 3.2.5 stay at the top level. |
+| `_archive/` | Superseded releases `old_versions/bodls3.0.12`-`bodls3.2.2`, old Bench/SaveState builds, READ ME backups (moved 2026-12-08, nothing deleted; see its README). Only 3.2.3 and 3.3.1 stay at the top level. |
 | `bodls<version>/` | Each release: `BODLS<v> patcher/` + `.zip`, and `fields/` kit (`patches` = pre-stadium bbrps, `scr`, `stadiums`, `stats`, `source` = every mod script, `README.md` = per-version history, `VERSION`). |
 | `devkit_share/` | `plain_game/` (plain game files; use for full patcher tests), `tools/baller` (Linux), `patcher_src/` (`mkpatch.py`, `make_patcher.py`, patch scripts), `harness/` (headless ScummVM wasm runner, `bake.py`). |
 | `stats_source/` | Everything for the stats reporter in one place; `README.md` explains the flow; `game_scripts/` = decompiled scr56/315/445/446 + hooks. |
@@ -178,7 +178,7 @@ contracts/FA additions, franchise ratings on player screens. Not built: Recruite
 
 ### Numbers already taken
 - **Globals:** online patch 747-749 (never). BODLS 710-711 (field table), 716-720 (save picker, version), 721-728
-  (bench), 740-746 + 750-765 (logs, online save), 766 (yells), 767 (save lineage, 3.2.4), 768-774/789 (replay recorder), 775-788 (replay player), 792-799 (Replays panel) (3.2.5; scripts 448-459, images 2313-2318), 790-791 (coach names). Franchise build uses most of
+  (bench), 740-746 + 750-765 (logs, online save), 766 (yells), 767 (save lineage, 3.2.4), 768-774/789 (replay recorder), 775-788 (replay player), 792-799 (Replays panel), 781 (replay file path) (3.2.5/3.3.1; scripts 448-461, images 2313-2318), 790-791 (coach names). Franchise build uses most of
   700-799 and 536-539; see the franchise notes before picking one.
 - **Net messages:** 61-66 save/resume, 67-70 bench, 80 version check; online patch/game: 7 handshake, 25 play end,
   38 yells, 42 disconnect.

@@ -1,13 +1,13 @@
-BODLS3.2.5 patcher
+BODLS3.3.1 patcher
 ==================
 
-Turns your plain Backyard Baseball 2001 (the CD game, or the plain online game) into BODLS3.2.5. All the online
+Turns your plain Backyard Baseball 2001 (the CD game, or the plain online game) into BODLS3.3.1. All the online
 scripts come with it, so you don't need to add the online patch's room-*.scr files yourself. Your game folder isn't
 changed: the patched game goes in a folder called BODL, next to it. The folder is always called BODL (since 3.2.2),
 so ScummVM never has to be pointed at a new folder again. The version shows in the bottom-left corner of the game
-(BODLS 3.2.5).
+(BODLS 3.3.1).
 
-BODLS3.2.5 is a TEST BUILD. Both players in an online game need the same zip.
+BODLS3.3.1 is a TEST BUILD. Both players in an online game need the same zip.
 
 
 INSTALL
@@ -21,8 +21,8 @@ INSTALL
    game folder next to it, or the one it was made from (newer copies remember it in plain_game.txt).
 
 2. Run the patcher. It takes under a minute.
-   Windows:  double-click "Patch BODLS3.2.5.bat".
-   Mac:      double-click "Patch BODLS3.2.5 (Mac).command".
+   Windows:  double-click "Patch BODLS3.3.1.bat".
+   Mac:      double-click "Patch BODLS3.3.1 (Mac).command".
              The first time, macOS may say it can't check the file: right-click it (or Control-click), choose
              Open, then Open again. On macOS 15 Sequoia and later that isn't offered: click Done, open System
              Settings > Privacy & Security, scroll down and click "Open Anyway" next to the patcher's name.
@@ -35,7 +35,7 @@ INSTALL
    existing entry at it with Edit Game). You only do this once: later updates go into the same BODL folder.
 
 4. Play with the shortcut the patcher makes. It starts the game and the stats reporter together:
-   Windows:  "Play BODLS 3.2.5" on your desktop.
+   Windows:  "Play BODLS 3.3.1" on your desktop.
    Mac:      "Play BODL" on your Desktop (leave its Terminal window open while you play).
    Chromebook / Linux: "Play BODL" in the app launcher.
    The first time, it asks which ScummVM program to use and lists the copies it finds with their version
@@ -81,7 +81,7 @@ GOOD TO KNOW
 ------------
 - It needs the plain game (CD or online), the same version this patcher was made from. If your game is different, or is
   already a modded copy, it stops and says so without writing anything. It checks
-  every file it makes too, so a finished copy is exactly BODLS3.2.5, the same as everyone else's. That matters
+  every file it makes too, so a finished copy is exactly BODLS3.3.1, the same as everyone else's. That matters
   for online games.
 - Running it again remakes the copy's game files from your originals. Saved games aren't affected (ScummVM keeps
   them in its own save folder).
@@ -91,9 +91,10 @@ GOOD TO KNOW
 - Logs tools for online freezes and desyncs are in the BODL folder's "logs" folder (see LOGS README.txt there).
 
 
-NEW IN 3.2.5 (test build)
+NEW IN 3.3.1 (test build)
 -------------------------
-3.2.5 is everything that was in the 3.2.4 test build (3.2.4 was never launched), plus the ScummVM check.
+3.3.1 is the 3.2.5 test build renamed (3.2.5 was never launched), which had everything from the 3.2.4 test
+build (also never launched), plus the ScummVM check.
 - ScummVM 2026.4.0 or newer is required: "Play BODL" (Windows, Mac and Chromebook) won't start an older ScummVM
   and tells you where to get a new one. Daily builds (2026.4.1git and later) are fine. When it lists the
   ScummVM copies it found, old ones are marked TOO OLD.
@@ -118,8 +119,13 @@ NEW IN 3.2.5 (test build)
   green "Replays" sign under the Single Game window, pick a game (< > arrows, newest first) and an at-bat; the
   game replays from there to the end of the recording, the way you saw it, with your mouse pointer drawn as an
   arrow (yellow while you clicked). Press Esc to stop; at the end it goes back to the main menu. Only games
-  played as Prince Rupert (with saves) can be replayed. Files go in your ScummVM save folder (replay_s*_g*.rpb,
-  replay_s*_g*_h*.rec, online_RPL*.sav, replay_index.ini, about 1-2 MB per game); the newest 10 games are kept.
+  played as Prince Rupert (with saves) can be replayed. Each game is ONE file in your ScummVM save folder, named
+  with your name and the other coach's: replay_<you>_vs_<them>_s<number>_g<number>.rpb (about 1-3 MB). The
+  Replays list itself is replay_index.ini in the same folder. The newest 10 games are kept. Games recorded on
+  3.2.5 (several files each) still play.
+  Sharing a replay: send the one .rpb file. The other player drops it in their ScummVM save folder and starts the
+  game with "Play BODL"; it then shows in their Replays list as "<recording coach> vs <opponent>" (the file is
+  renamed to match their game if it came from another ScummVM setup).
   Replays don't send anything, save anything or report stats.
   Replays also show the bat you picked (Power, Line Drive, Grounder, Bunt) and your stance locator (games
   recorded on this build or newer). While a replay runs, clicks and keys are ignored; Esc stops it.
@@ -182,7 +188,8 @@ Stats and logs
 
 EARLIER VERSIONS (short)
 ------------------------
-3.2.4  Test build only, never launched; all of it is in 3.2.5.
+3.2.5  Test build only, never launched; all of it is in 3.3.1.
+3.2.4  Test build only, never launched; all of it is in 3.3.1.
 3.2.3  Launched 2026-12-03 (3.2.2 plus the Royals back in their own slot).
 3.2.2  BODL folder name; online resume brings back power-ups; online saves match more often; walk crash fixed;
        Average Joe's red and yellow; Magic Bats in Diamondbacks purple; Moldy Trees to the Twins' slot.

@@ -1,5 +1,5 @@
 @echo off
-title BODLS3.2.5 patcher
+title BODLS3.3.1 patcher
 rem Everything runs as one block, from outside this folder, so it still works when the patcher
 rem updates and renames the BODLS folder it sits in.
 (
